@@ -18,7 +18,7 @@ class ReverseVideoProcessor {
 
             val frames = extractor.extractFrames(
                 videoFile = inputVideo,
-                frameIntervalMs = 33L
+                frameIntervalMs = 150L
             )
 
             if (frames.isEmpty()) {
@@ -36,8 +36,8 @@ class ReverseVideoProcessor {
                 outputFile = outputVideo,
                 width = width,
                 height = height,
-                frameRate = 30,
-                bitRate = 12_000_000
+                frameRate = 8,
+                bitRate = 4_000_000
             )
 
             frames.forEach { it.recycle() }

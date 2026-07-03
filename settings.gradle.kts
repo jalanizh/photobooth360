@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "PhotoBooth360"
 include(":app")
+include(":processingengine")

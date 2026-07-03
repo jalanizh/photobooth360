@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.jeda.photobooth360.core.storage.FileManager
 import com.jeda.photobooth360.features.camera.data.CameraManager
-import com.jeda.photobooth360.features.processing.data.VideoProcessor
 import com.jeda.photobooth360.features.recording.presentation.RecordingController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +13,8 @@ import kotlinx.coroutines.launch
 import com.jeda.photobooth360.features.processing.data.VideoProcessingOptions
 import androidx.lifecycle.viewModelScope
 import android.util.Log
-
+import com.jeda.photobooth360.features.processing.data.NewVideoEngineAdapter
+import java.io.File
 class CameraViewModel(
     context: Context
 ) : ViewModel() {
@@ -22,8 +22,8 @@ class CameraViewModel(
     private val fileManager = FileManager(context)
     private val cameraManager = CameraManager(context)
     private val recordingController = RecordingController(cameraManager)
-    private val videoProcessor = VideoProcessor(context)
-
+    //private val videoProcessor = VideoProcessor(context)
+    private val videoProcessor = NewVideoEngineAdapter(context)
     private val _uiState = MutableStateFlow(CameraUiState())
 
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
@@ -81,23 +81,25 @@ class CameraViewModel(
                 )
                 viewModelScope.launch(Dispatchers.Default) {
                     viewModelScope.launch(Dispatchers.Main) {
-                        videoProcessor.processVideo(
+
+                        videoProcessor.process(
                             inputVideo = recordedFile,
                             options = options,
                             outputVideo = processedFile,
-                            onSuccess = { finalFile ->
+                            onSuccess = { finalFile: File ->
                                 _uiState.value = _uiState.value.copy(
                                     isProcessing = false,
                                     lastVideo = finalFile.absolutePath
                                 )
                             },
-                            onError = { error ->
+                            onError = { error: String ->
                                 _uiState.value = _uiState.value.copy(
                                     isProcessing = false,
                                     error = error
                                 )
                             }
                         )
+
                     }
                 }
             },
