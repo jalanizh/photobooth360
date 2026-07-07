@@ -25,7 +25,7 @@ class DefaultVideoPipeline(
         if (!tempFolder.exists()) tempFolder.mkdirs()
 
         if (config.boomerang) {
-            runBoomerangHalfSlow(
+            runBoomerangFrame(
                 inputFile = inputFile,
                 outputFile = outputFile,
                 config = config,
@@ -71,7 +71,7 @@ class DefaultVideoPipeline(
         )
     }
 
-    private fun runBoomerangHalfSlow(
+    private fun runBoomerangFrame(
         inputFile: File,
         outputFile: File,
         config: VideoEngineConfig,
@@ -82,13 +82,15 @@ class DefaultVideoPipeline(
 
         val boomerangOutput = FileUtil.createTempVideoFile(
             tempFolder,
-            "boomerang_half_slow"
+            "boomerang_frame"
         )
 
-        BoomerangHalfSlowStep(
-            frameRate = 15,
-            bitRate = config.bitRate,
-            slowFactor = 0.5f
+        BoomerangFrameStep(
+            frameIntervalMs = 80L,
+            frameRate = 12,
+            bitRate = 6_000_000,
+            maxWidth = config.targetWidth ?: 720,
+            maxHeight = config.targetHeight ?: 1280
         ).execute(
             inputFile = inputFile,
             outputFile = boomerangOutput,
@@ -109,7 +111,7 @@ class DefaultVideoPipeline(
                 )
             },
             onError = { message, throwable ->
-                EngineLogger.e("BoomerangHalfSlow error", throwable)
+                EngineLogger.e("BoomerangFrame error", throwable)
                 listener.onError(message, throwable)
             }
         )

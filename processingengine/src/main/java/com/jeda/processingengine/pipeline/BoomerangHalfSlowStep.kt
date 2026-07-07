@@ -7,8 +7,8 @@ import java.io.File
 import kotlin.math.abs
 
 class BoomerangHalfSlowStep(
-    private val frameRate: Int = 15,
-    private val bitRate: Int = 8_000_000,
+    private val frameRate: Int = 10,
+    private val bitRate: Int = 4_000_000,
     private val slowFactor: Float = 0.5f
 ) : PipelineStep {
 
