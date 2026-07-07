@@ -24,31 +24,18 @@ class DefaultVideoPipeline(
         val tempFolder = File(engineContext.workingDirectory, "temp")
         if (!tempFolder.exists()) tempFolder.mkdirs()
 
-        // Flujo correcto para boomerang avanzado:
-        // Normal + Slow + Reverse Slow + Reverse
-        // Esto evita usar BoomerangStep con concatenación de MP4.
-        if (config.timeline != null) {
-            listener.onStageChanged(VideoEngineStage.APPLYING_BOOMERANG)
-
-            TimelineStep(
-                context = engineContext.androidContext,
-                looper = pipelineLooper,
-                timeline = config.timeline
-            ).execute(
+        if (config.boomerang) {
+            runBoomerangHalfSlow(
                 inputFile = inputFile,
                 outputFile = outputFile,
                 config = config,
                 tempFolder = tempFolder,
-                listener = listener,
-                onError = { message, throwable ->
-                    listener.onError(message, throwable)
-                }
+                listener = listener
             )
-
             return
         }
 
-        if (config.reverse || config.boomerang) {
+        if (config.reverse) {
             listener.onStageChanged(VideoEngineStage.APPLYING_REVERSE)
 
             val reverseOutput = FileUtil.createTempVideoFile(tempFolder, "reverse")
@@ -56,33 +43,21 @@ class DefaultVideoPipeline(
             ReverseStep().execute(
                 inputFile = inputFile,
                 outputFile = reverseOutput,
-                onProgress = { listener.onProgress(0.25f * it) },
+                onProgress = { listener.onProgress(0.30f * it) },
                 onSuccess = { reversedFile ->
-                    if (config.boomerang) {
-                        runBoomerang(
-                            inputFile = inputFile,
-                            reversedFile = reversedFile,
-                            outputFile = outputFile,
-                            config = config,
-                            tempFolder = tempFolder,
-                            listener = listener
-                        )
-                    } else {
-                        runOverlayMusic(
-                            inputFile = reversedFile,
-                            outputFile = outputFile,
-                            config = config,
-                            listener = listener,
-                            progressBase = 0.25f,
-                            progressRange = 0.75f
-                        )
-                    }
+                    runOverlayMusic(
+                        inputFile = reversedFile,
+                        outputFile = outputFile,
+                        config = config,
+                        listener = listener,
+                        progressBase = 0.30f,
+                        progressRange = 0.70f
+                    )
                 },
                 onError = { message, throwable ->
                     listener.onError(message, throwable)
                 }
             )
-
             return
         }
 
@@ -96,9 +71,8 @@ class DefaultVideoPipeline(
         )
     }
 
-    private fun runBoomerang(
+    private fun runBoomerangHalfSlow(
         inputFile: File,
-        reversedFile: File,
         outputFile: File,
         config: VideoEngineConfig,
         tempFolder: File,
@@ -106,28 +80,36 @@ class DefaultVideoPipeline(
     ) {
         listener.onStageChanged(VideoEngineStage.APPLYING_BOOMERANG)
 
-        val boomerangOutput = FileUtil.createTempVideoFile(tempFolder, "boomerang")
+        val boomerangOutput = FileUtil.createTempVideoFile(
+            tempFolder,
+            "boomerang_half_slow"
+        )
 
-        BoomerangStep(
-            context = engineContext.androidContext,
-            looper = pipelineLooper,
-            segmentFiles = listOf(inputFile, reversedFile)
+        BoomerangHalfSlowStep(
+            frameRate = 15,
+            bitRate = config.bitRate,
+            slowFactor = 0.5f
         ).execute(
             inputFile = inputFile,
             outputFile = boomerangOutput,
-            onProgress = { listener.onProgress(0.25f + 0.25f * it) },
+            onProgress = { listener.onProgress(0.85f * it) },
             onSuccess = { boomerangFile ->
                 runOverlayMusic(
                     inputFile = boomerangFile,
                     outputFile = outputFile,
-                    config = config,
+                    config = config.copy(
+                        slowMotion = false,
+                        reverse = false,
+                        boomerang = false,
+                        timeline = null
+                    ),
                     listener = listener,
-                    progressBase = 0.5f,
-                    progressRange = 0.5f
+                    progressBase = 0.85f,
+                    progressRange = 0.15f
                 )
             },
             onError = { message, throwable ->
-                EngineLogger.e("Boomerang error", throwable)
+                EngineLogger.e("BoomerangHalfSlow error", throwable)
                 listener.onError(message, throwable)
             }
         )
