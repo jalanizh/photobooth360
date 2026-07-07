@@ -39,7 +39,8 @@ data class VideoEngineConfig(
             overlayPath = overlay?.file?.absolutePath,
             musicPath = music?.file?.absolutePath,
             removeOriginalAudio = music?.removeOriginalAudio ?: true,
-            loopMusic = music?.loop ?: true
+            loopMusic = music?.loop ?: true,
+            timeline = timeline
         )
     }
 

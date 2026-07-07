@@ -6,6 +6,7 @@ import android.media.MediaMetadataRetriever
 import com.jeda.processingengine.api.metadata.VideoMetadataReader
 import com.jeda.processingengine.api.timeline.Timeline
 import com.jeda.processingengine.api.timeline.TimelineRenderPlanner
+import com.jeda.processingengine.util.EngineLogger
 import java.io.File
 import kotlin.math.min
 
@@ -40,6 +41,8 @@ class TimelineStreamRenderStep(
 
             retriever.setDataSource(inputFile.absolutePath)
 
+            EngineLogger.d("FrameCount = ${plan.frames.size}")
+            EngineLogger.d("Timeline clips = ${timeline.clips.size}")
             val encoder = StreamingBitmapVideoEncoder()
             val success = encoder.encode(
                 outputFile = outputFile,

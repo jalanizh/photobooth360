@@ -34,12 +34,7 @@ class NewVideoEngineAdapter(
         try {
             val metadata = VideoMetadataReader().read(inputVideo)
 
-            val timeline: Timeline? =
-                if (options.boomerang) {
-                    TimelineTemplate.touchPixStyle(metadata.durationMs)
-                } else {
-                    null
-                }
+            val timeline: Timeline? = null
 
             val overlay = options.overlayImagePath
                 ?.takeIf { it.isNotBlank() }

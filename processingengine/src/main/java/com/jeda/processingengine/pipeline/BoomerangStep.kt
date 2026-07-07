@@ -18,8 +18,9 @@ import java.io.File
 class BoomerangStep(
     private val context: Context,
     private val looper: Looper,
-    private val reverseFile: File
+    private val segmentFiles: List<File>
 ) : PipelineStep {
+
     override val name: String = "Boomerang"
 
     @OptIn(UnstableApi::class)
@@ -31,23 +32,35 @@ class BoomerangStep(
         onError: (String, Throwable?) -> Unit
     ) {
         try {
-            val normalItem = EditedMediaItem.Builder(
-                MediaItem.fromUri(Uri.fromFile(inputFile))
-            )
-                .setRemoveAudio(true)
-                .build()
+            val files = if (segmentFiles.isNotEmpty()) {
+                segmentFiles
+            } else {
+                listOf(inputFile)
+            }
 
-            val reverseItem = EditedMediaItem.Builder(
-                MediaItem.fromUri(Uri.fromFile(reverseFile))
-            )
-                .setRemoveAudio(true)
-                .build()
+            if (files.isEmpty()) {
+                onError("No hay segmentos para crear boomerang", null)
+                return
+            }
 
-            val sequence = EditedMediaItemSequence.Builder()
-                .addItem(normalItem)
-                .addItem(reverseItem)
-                .build()
+            val sequenceBuilder = EditedMediaItemSequence.Builder()
 
+            files.forEach { file ->
+                if (!file.exists()) {
+                    onError("No existe el segmento: ${file.absolutePath}", null)
+                    return
+                }
+
+                val item = EditedMediaItem.Builder(
+                    MediaItem.fromUri(Uri.fromFile(file))
+                )
+                    .setRemoveAudio(true)
+                    .build()
+
+                sequenceBuilder.addItem(item)
+            }
+
+            val sequence = sequenceBuilder.build()
             val composition = Composition.Builder(sequence).build()
 
             val transformer = Transformer.Builder(context)
@@ -68,12 +81,16 @@ class BoomerangStep(
                         exportException: ExportException
                     ) {
                         EngineLogger.e("BoomerangStep error", exportException)
-                        onError(exportException.message ?: "Error creando boomerang", exportException)
+                        onError(
+                            exportException.message ?: "Error creando boomerang",
+                            exportException
+                        )
                     }
                 })
                 .build()
 
             transformer.start(composition, outputFile.absolutePath)
+
         } catch (e: Exception) {
             EngineLogger.e("BoomerangStep general error", e)
             onError(e.message ?: "Error creando boomerang", e)

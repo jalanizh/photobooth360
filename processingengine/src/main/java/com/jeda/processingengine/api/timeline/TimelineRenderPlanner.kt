@@ -1,5 +1,8 @@
 package com.jeda.processingengine.api.timeline
 
+import com.jeda.processingengine.util.EngineLogger
+import android.util.Log
+
 class TimelineRenderPlanner {
 
     fun buildPlan(
@@ -52,9 +55,23 @@ class TimelineRenderPlanner {
 
                 outputFrameIndex++
                 outputTimeUs += frameDurationUs
+                EngineLogger.d(
+                    "Clip -> start=${clip.startMs}, end=${clip.endMs}, speed=${clip.speed}, direction=${clip.direction}, outputMs=$outputDurationMs, frames=$totalFrames"
+                )
+                Log.e(
+                    "JEDA_TIMELINE",
+                    "speed=${clip.speed} direction=${clip.direction} frames=$totalFrames"
+                )
             }
         }
-
+        Log.e("JEDA_TIMELINE", "===================================")
+        Log.e("JEDA_TIMELINE", "Clips: ${timeline.clips.size}")
+        Log.e("JEDA_TIMELINE", "Frames: ${frames.size}")
+        Log.e("JEDA_TIMELINE", "DurationUs: $outputTimeUs")
+        Log.e("JEDA_TIMELINE", "===================================")
+        EngineLogger.d("Timeline clips = ${timeline.clips.size}")
+        EngineLogger.d("Timeline frames = ${frames.size}")
+        EngineLogger.d("Timeline durationUs = $outputTimeUs")
         return TimelineRenderPlan(
             frames = frames,
             frameRate = frameRate,

@@ -24,6 +24,9 @@ class DefaultVideoPipeline(
         val tempFolder = File(engineContext.workingDirectory, "temp")
         if (!tempFolder.exists()) tempFolder.mkdirs()
 
+        // Flujo correcto para boomerang avanzado:
+        // Normal + Slow + Reverse Slow + Reverse
+        // Esto evita usar BoomerangStep con concatenación de MP4.
         if (config.timeline != null) {
             listener.onStageChanged(VideoEngineStage.APPLYING_BOOMERANG)
 
@@ -45,12 +48,11 @@ class DefaultVideoPipeline(
             return
         }
 
-        val needsReverse = config.reverse || config.boomerang
-
-        if (needsReverse) {
+        if (config.reverse || config.boomerang) {
             listener.onStageChanged(VideoEngineStage.APPLYING_REVERSE)
 
             val reverseOutput = FileUtil.createTempVideoFile(tempFolder, "reverse")
+
             ReverseStep().execute(
                 inputFile = inputFile,
                 outputFile = reverseOutput,
@@ -80,16 +82,18 @@ class DefaultVideoPipeline(
                     listener.onError(message, throwable)
                 }
             )
-        } else {
-            runOverlayMusic(
-                inputFile = inputFile,
-                outputFile = outputFile,
-                config = config,
-                listener = listener,
-                progressBase = 0f,
-                progressRange = 1f
-            )
+
+            return
         }
+
+        runOverlayMusic(
+            inputFile = inputFile,
+            outputFile = outputFile,
+            config = config,
+            listener = listener,
+            progressBase = 0f,
+            progressRange = 1f
+        )
     }
 
     private fun runBoomerang(
@@ -103,10 +107,11 @@ class DefaultVideoPipeline(
         listener.onStageChanged(VideoEngineStage.APPLYING_BOOMERANG)
 
         val boomerangOutput = FileUtil.createTempVideoFile(tempFolder, "boomerang")
+
         BoomerangStep(
             context = engineContext.androidContext,
             looper = pipelineLooper,
-            reverseFile = reversedFile
+            segmentFiles = listOf(inputFile, reversedFile)
         ).execute(
             inputFile = inputFile,
             outputFile = boomerangOutput,
@@ -121,7 +126,10 @@ class DefaultVideoPipeline(
                     progressRange = 0.5f
                 )
             },
-            onError = { message, throwable -> listener.onError(message, throwable) }
+            onError = { message, throwable ->
+                EngineLogger.e("Boomerang error", throwable)
+                listener.onError(message, throwable)
+            }
         )
     }
 
@@ -146,7 +154,9 @@ class DefaultVideoPipeline(
         ).execute(
             inputFile = inputFile,
             outputFile = outputFile,
-            onProgress = { listener.onProgress(progressBase + progressRange * it) },
+            onProgress = {
+                listener.onProgress(progressBase + progressRange * it)
+            },
             onSuccess = { finalFile ->
                 listener.onProgress(1f)
                 listener.onCompleted(finalFile)

@@ -17,3 +17,5 @@
 *.class
 *.dex
 .idea/
+processingengine/build/.transforms/821c94964f8f3575dd98468178cf0c6b/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_global-synthetics/com/jeda/processingengine/core/VideoEngine$$InternalSyntheticLambda$2$87f413c0db20ffbf1871bd48f59c7da91be24f448207a7619a0363d67f581a00$0.globals
+/processingengine/build

@@ -7,7 +7,7 @@ import java.io.File
 
 class ReverseStep(
     private val frameIntervalMs: Long = 66L,
-    private val frameRate: Int = 15,
+    private val frameRate: Int = 8,
     private val bitRate: Int = 8_000_000
 ) : PipelineStep {
     override val name: String = "Reverse"

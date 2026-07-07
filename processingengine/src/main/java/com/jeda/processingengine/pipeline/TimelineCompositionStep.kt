@@ -16,8 +16,8 @@ class TimelineCompositionStep(
         TimelineCodecPipelineStep(
             timeline = timeline,
             config = TimelineRenderConfig(
-                mode = TimelinePipelineMode.CODEC_TEXTURE,
-                frameRate = 24,
+                mode = TimelinePipelineMode.BITMAP_COMPAT,
+                frameRate = 15,
                 maxWidth = 720,
                 maxHeight = 1280,
                 bitRate = 6_000_000
