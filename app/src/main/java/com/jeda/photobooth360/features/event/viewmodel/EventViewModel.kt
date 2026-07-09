@@ -1,13 +1,16 @@
 package com.jeda.photobooth360.features.event.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import com.jeda.photobooth360.features.event.data.EventRepository
 import com.jeda.photobooth360.features.event.domain.Event
 import com.jeda.photobooth360.features.event.domain.EventConfiguration
 
-class EventViewModel : ViewModel() {
+class EventViewModel(
+    application: Application
+) : AndroidViewModel(application) {
 
-    private val repository = EventRepository()
+    private val repository = EventRepository(application)
 
     val events = repository.events
 
@@ -17,61 +20,61 @@ class EventViewModel : ViewModel() {
     ) {
         if (name.isBlank()) return
 
-        val event = Event(
-            name = name.trim(),
-            configuration = EventConfiguration(
-                recordingSeconds = recordingSeconds
+        repository.addEvent(
+            Event(
+                name = name.trim(),
+                configuration = EventConfiguration(
+                    recordingSeconds = recordingSeconds
+                )
             )
         )
-
-        repository.addEvent(event)
     }
 
-    fun deleteEvent(id: String) {
+    fun deleteEvent(id: String) =
         repository.deleteEvent(id)
-    }
 
-    fun getEventById(id: String): Event? {
-        return repository.getEventById(id)
-    }
+    fun getEventById(id: String): Event? =
+        repository.getEventById(id)
 
     fun updateOverlay(
         eventId: String,
         overlayPath: String?
-    ) {
-        repository.updateOverlay(
-            eventId = eventId,
-            overlayPath = overlayPath
-        )
-    }
+    ) =
+        repository.updateOverlay(eventId, overlayPath)
 
     fun updateMusic(
         eventId: String,
         musicPath: String?
-    ) {
-        repository.updateMusic(
-            eventId = eventId,
-            musicPath = musicPath
-        )
-    }
+    ) =
+        repository.updateMusic(eventId, musicPath)
 
     fun updateBoomerang(
         eventId: String,
         enabled: Boolean
-    ) {
+    ) =
         repository.updateBoomerang(eventId, enabled)
-    }
 
-    fun updateSlowMotion(eventId: String, enabled: Boolean) {
+    fun updateSlowMotion(
+        eventId: String,
+        enabled: Boolean
+    ) =
         repository.updateSlowMotion(eventId, enabled)
-    }
 
-    fun updateReverse(eventId: String, enabled: Boolean) {
+    fun updateReverse(
+        eventId: String,
+        enabled: Boolean
+    ) =
         repository.updateReverse(eventId, enabled)
-    }
 
-    fun updateSpeedFactor(eventId: String, speedFactor: Float) {
-        repository.updateSpeedFactor(eventId, speedFactor)
-    }
+    fun updateSpeedFactor(
+        eventId: String,
+        speed: Float
+    ) =
+        repository.updateSpeedFactor(eventId, speed)
 
+    fun updateCameraFront(
+        eventId: String,
+        enabled: Boolean
+    ) =
+        repository.updateCameraFront(eventId, enabled)
 }

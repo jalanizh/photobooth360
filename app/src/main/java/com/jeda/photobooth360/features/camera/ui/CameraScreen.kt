@@ -37,7 +37,8 @@ fun CameraScreen(
     slowMotion: Boolean,
     reverse: Boolean,
     speedFactor: Float,
-    onVideoSaved: (String) -> Unit
+    onVideoSaved: (String) -> Unit,
+    cameraFront: Boolean,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -56,11 +57,12 @@ fun CameraScreen(
         mutableStateOf<PreviewView?>(null)
     }
 
-    LaunchedEffect(previewView) {
+    LaunchedEffect(previewView, cameraFront) {
         previewView?.let {
             cameraManager.startCamera(
                 previewView = it,
-                lifecycleOwner = lifecycleOwner
+                lifecycleOwner = lifecycleOwner,
+                cameraFront = cameraFront
             )
         }
     }

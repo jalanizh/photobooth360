@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+
+
 }
 
 android {
@@ -69,4 +71,6 @@ dependencies {
     implementation(libs.media3.effect)
     implementation(libs.media3.common)
     implementation(project(":processingengine"))
+
+
 }

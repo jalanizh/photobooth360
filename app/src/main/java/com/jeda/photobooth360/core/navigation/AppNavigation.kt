@@ -78,6 +78,9 @@ fun AppNavigation() {
                 onUpdateReverse = { eventId, enabled ->
                     eventViewModel.updateReverse(eventId, enabled)
                 },
+                onUpdateCameraFront = { eventId, enabled ->
+                    eventViewModel.updateCameraFront(eventId, enabled)
+                },
                 onUpdateSpeedFactor = { eventId, speedFactor ->
                     eventViewModel.updateSpeedFactor(eventId, speedFactor)
                 }
@@ -100,6 +103,7 @@ fun AppNavigation() {
                     boomerang = event.configuration.boomerang,
                     slowMotion = event.configuration.slowMotion,
                     reverse = event.configuration.reverse,
+                    cameraFront = event.configuration.cameraFront,
                     speedFactor = event.configuration.speedFactor,
                     onVideoSaved = { path ->
                         navController.navigate(

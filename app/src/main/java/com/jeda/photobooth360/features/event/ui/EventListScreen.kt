@@ -26,6 +26,7 @@ fun EventListScreen(
     onUpdateBoomerang: (String, Boolean) -> Unit,
     onUpdateSlowMotion: (String, Boolean) -> Unit,
     onUpdateReverse: (String, Boolean) -> Unit,
+    onUpdateCameraFront: (String, Boolean) -> Unit,
     onUpdateSpeedFactor: (String, Float) -> Unit
 ) {
     var eventName by remember { mutableStateOf("") }
@@ -104,6 +105,9 @@ fun EventListScreen(
                     onUpdateReverse = { enabled ->
                         onUpdateReverse(event.id, enabled)
                     },
+                    onUpdateCameraFront = { enabled ->
+                        onUpdateCameraFront(event.id, enabled)
+                    },
                     onUpdateSpeedFactor = { speed ->
                         onUpdateSpeedFactor(event.id, speed)
                     }
@@ -123,6 +127,7 @@ private fun EventCard(
     onUpdateBoomerang: (Boolean) -> Unit,
     onUpdateSlowMotion: (Boolean) -> Unit,
     onUpdateReverse: (Boolean) -> Unit,
+    onUpdateCameraFront: (Boolean) -> Unit,
     onUpdateSpeedFactor: (Float) -> Unit
 ) {
     val context = LocalContext.current
@@ -143,7 +148,6 @@ private fun EventCard(
                 eventName = event.name,
                 uriString = uri.toString()
             )
-
             onUpdateOverlay(copiedPath)
         }
     }
@@ -156,7 +160,6 @@ private fun EventCard(
                 eventName = event.name,
                 uriString = uri.toString()
             )
-
             onUpdateMusic(copiedPath)
         }
     }
@@ -173,10 +176,17 @@ private fun EventCard(
 
             Text("Duración: ${event.configuration.recordingSeconds} segundos")
             Text(if (event.configuration.boomerang) "Boomerang: Sí" else "Boomerang: No")
+            Text(if (event.configuration.cameraFront) "Cámara: Frontal" else "Cámara: Trasera")
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            Text("Recursos", style = MaterialTheme.typography.titleMedium)
+            Text("Cámara", style = MaterialTheme.typography.titleMedium)
+
+            EffectSwitchRow(
+                label = "Usar cámara frontal",
+                checked = event.configuration.cameraFront,
+                onCheckedChange = onUpdateCameraFront
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -216,18 +226,17 @@ private fun EventCard(
                 ).forEach { (speed, label) ->
                     FilterChip(
                         selected = event.configuration.speedFactor == speed,
-                        onClick = {
-                            onUpdateSpeedFactor(speed)
-                        },
-                        label = {
-                            Text(label)
-                        }
+                        onClick = { onUpdateSpeedFactor(speed) },
+                        label = { Text(label) }
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
+            Text("Recursos", style = MaterialTheme.typography.titleMedium)
+
+            Spacer(modifier = Modifier.height(8.dp))
 
             ResourceStatusRow(
                 label = "Overlay PNG",
@@ -265,8 +274,6 @@ private fun EventCard(
                     Text("Eliminar")
                 }
             }
-
-
         }
     }
 }
@@ -307,7 +314,6 @@ private fun ResourceStatusRow(
         }
     }
 }
-
 
 @Composable
 private fun EffectSwitchRow(

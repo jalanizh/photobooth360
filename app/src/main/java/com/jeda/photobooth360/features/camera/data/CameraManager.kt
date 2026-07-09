@@ -21,6 +21,7 @@ class CameraManager(
     fun startCamera(
         previewView: PreviewView,
         lifecycleOwner: LifecycleOwner,
+        cameraFront: Boolean,
         onReady: (() -> Unit)? = null,
         onError: ((Throwable) -> Unit)? = null
     ) {
@@ -29,6 +30,7 @@ class CameraManager(
             previewView = previewView,
             lifecycleOwner = lifecycleOwner,
             videoCapture = recordingManager.videoCapture,
+            cameraFront = cameraFront,
             onReady = onReady,
             onError = onError
         )
