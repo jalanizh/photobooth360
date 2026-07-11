@@ -76,4 +76,25 @@ class FileManager(
         return File(folder, createVideoFileName())
     }
 
+    fun getProcessedVideos(eventName: String): List<File> {
+        val safeEventName = eventName
+            .trim()
+            .replace(" ", "_")
+            .replace(Regex("[^A-Za-z0-9_]"), "")
+
+        val folder = File(
+            rootFolder,
+            "Eventos/$safeEventName/Procesados"
+        )
+
+        if (!folder.exists()) return emptyList()
+
+        return folder
+            .listFiles { file ->
+                file.isFile && file.extension.lowercase() == "mp4"
+            }
+            ?.sortedByDescending { it.lastModified() }
+            ?: emptyList()
+    }
+
 }

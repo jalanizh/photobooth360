@@ -16,7 +16,7 @@ import com.jeda.photobooth360.features.home.ui.HomeScreen
 import com.jeda.photobooth360.features.settings.ui.SettingsScreen
 import android.net.Uri
 import com.jeda.photobooth360.features.result.ui.ResultScreen
-import androidx.compose.material3.Text
+import com.jeda.photobooth360.features.event.ui.EventVideosScreen
 
 
 @Composable
@@ -57,7 +57,7 @@ fun AppNavigation() {
                 },
                 onOpenEvent = { event ->
                     navController.navigate(
-                        "${Routes.Camera.route}/${event.id}"
+                        "${Routes.EventVideos.route}/${event.id}"
                     )
                 },
                 onDeleteEvent = { id ->
@@ -122,6 +122,34 @@ fun AppNavigation() {
 
         composable(Routes.Settings.route) {
             SettingsScreen()
+        }
+
+
+        composable("${Routes.EventVideos.route}/{eventId}") { backStackEntry ->
+
+            val eventId =
+                backStackEntry.arguments?.getString("eventId") ?: ""
+
+            val event = eventViewModel.getEventById(eventId)
+
+            if (event != null) {
+                EventVideosScreen(
+                    eventName = event.name,
+                    onRecordNew = {
+                        navController.navigate("${Routes.Camera.route}/${event.id}")
+                    },
+                    onOpenVideo = { videoPath ->
+                        navController.navigate(
+                            "${Routes.Result.route}/${Uri.encode(videoPath)}/${event.id}"
+                        )
+                    },
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
+            } else {
+                Text("Evento no encontrado")
+            }
         }
 
         composable("${Routes.Result.route}/{videoPath}/{eventId}") { backStackEntry ->
