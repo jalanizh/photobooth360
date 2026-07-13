@@ -18,8 +18,8 @@ class TimelineCompositionStep(
             config = TimelineRenderConfig(
                 mode = TimelinePipelineMode.BITMAP_COMPAT,
                 frameRate = 15,
-                maxWidth = 720,
-                maxHeight = 1280,
+                maxWidth = 1080,
+                maxHeight = 1920,
                 bitRate = 6_000_000
             )
         ).execute(

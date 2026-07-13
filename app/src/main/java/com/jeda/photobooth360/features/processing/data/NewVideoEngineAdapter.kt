@@ -62,7 +62,7 @@ class NewVideoEngineAdapter(
                 overlay = overlay,
                 music = music,
                 timeline = timeline
-            ).withQuality(ProcessingQuality.HD_720P)
+            ).withQuality(ProcessingQuality.FHD_1080P)
 
             val request = VideoProcessingRequest(
                 inputFile = inputVideo,
