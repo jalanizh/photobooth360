@@ -36,8 +36,8 @@ class ReverseVideoProcessor {
                 outputFile = outputVideo,
                 width = width,
                 height = height,
-                frameRate = 8,
-                bitRate = 4_000_000
+                frameRate = 15,
+                bitRate = 8_000_000
             )
 
             frames.forEach { it.recycle() }
